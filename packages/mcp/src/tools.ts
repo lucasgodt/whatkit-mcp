@@ -219,7 +219,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "whatsapp_read_profile",
     title: "What does this number say about itself?",
     description:
-      "The photo, About line, description, website and category somebody sees before they read a word of your message. Read from Meta as you ask, never from a cache, so it matches the phone the person is holding.\n\nAsk this before changing anything: the update tool leaves out what you do not mention, so you need to know what is there to decide what to touch. An empty profile is common and is not an error — a number connected through Embedded Signup starts with nothing but a category of OTHER.",
+      "The photo, About line, description, website and category somebody sees before they read a word of your message. Read from Meta as you ask, never from a cache, so it matches the phone the person is holding.\n\nAsk this before whatsapp_update_profile: that tool leaves alone what you do not mention, so you need to know what is there to decide what to touch. It only reads, and it says whether a photo is set rather than showing it. The verified name and the number's status are not here; those are in whatsapp_list_channels. An empty profile is common and is not an error — a number connected through Embedded Signup starts with nothing but a category of OTHER.",
     covers: ["channels.profile"],
     inputSchema: { channel_id: z.string().describe("From whatsapp_list_channels.") },
     run: async (whatkit, args) => {
@@ -502,7 +502,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "whatsapp_list_messages",
     title: "Read what was sent and what happened to it",
     description:
-      "Recent outbound messages, how far each got, and on a FAILED one Meta's own reason in Meta's own words — the error code included, so it can be looked up in Meta's error reference.\n\nSENT means Meta accepted the message, NOT that it reached a phone. DELIVERED and READ do mean a phone. HONEST LIMIT: a status only advances when Meta's delivery webhook reaches us, and where it does not — an app Meta has not published receives none — everything stays SENT for ever. So SENT is never evidence a message arrived, and a list of nothing but SENT may mean the reports are not arriving rather than that the messages did. Meta's reports also land verbatim in the event log (whatsapp_read_events), as entries typed WebhookReceived.",
+      "The 200 most recent outbound messages of the whole workspace, across every number, newest first: how far each got, and on a FAILED one Meta's own reason in Meta's own words — the error code included, so it can be looked up in Meta's error reference.\n\nSENT means Meta accepted the message, NOT that it reached a phone. DELIVERED and READ do mean a phone. HONEST LIMIT: a status only advances when Meta's delivery webhook reaches us, and where it does not — an app Meta has not published receives none — everything stays SENT for ever. So SENT is never evidence a message arrived, and a list of nothing but SENT may mean the reports are not arriving rather than that the messages did. Meta's reports also land verbatim in the event log (whatsapp_read_events), as entries typed WebhookReceived.\n\nFor one message whose id you have, whatsapp_get_message is the shorter answer. What people wrote back is not here: whatsapp_list_conversations says who wrote and when, whatsapp_read_events carries the messages.",
     covers: ["messages.list"],
     inputSchema: {},
     run: async (whatkit) => {
@@ -527,7 +527,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "whatsapp_list_templates",
     title: "List templates and what Meta decided",
     description:
-      "Templates on a channel with their approval status. Only APPROVED ones can be sent; a REJECTED one carries Meta's stated reason.",
+      "The templates submitted through this API on one channel, newest first: name, language, status, and Meta's stated reason on a REJECTED one. Use it to follow up a template you created with whatsapp_create_template, above all to learn why it was refused.\n\nIt reads our own record and changes nothing. PENDING is still with Meta, APPROVED can be sent, and REJECTED, PAUSED and DISABLED cannot. It misses templates made in WhatsApp Manager, so to decide what can be sent use whatsapp_list_account_templates, which asks Meta.",
     covers: ["templates.list"],
     inputSchema: { channel_id: z.string().describe("From whatsapp_list_channels.") },
     run: async (whatkit, args) => {
@@ -548,7 +548,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "whatsapp_list_account_templates",
     title: "List what the WhatsApp account actually holds",
     description:
-      "The templates on the business's own WhatsApp Business Account, read from Meta. Prefer this over whatsapp_list_templates when deciding what can be sent: that one lists what was submitted through this API, and misses anything the business created in WhatsApp Manager or already had before it arrived here. A brand-new account legitimately returns nothing — that is the case for whatsapp_browse_template_library.",
+      "The templates on the business's own WhatsApp Business Account, read from Meta as you ask: name, language, category, status, and `sendable` on the ones whatsapp_send_template can use now. Prefer this over whatsapp_list_templates when deciding what can be sent: that one lists what was submitted through this API, and misses anything the business created in WhatsApp Manager or already had before it arrived here. A brand-new account legitimately returns nothing — that is the case for whatsapp_browse_template_library.",
     covers: ["templates.account"],
     inputSchema: { channel_id: z.string().describe("From whatsapp_list_channels.") },
     run: async (whatkit, args) => {
@@ -745,7 +745,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "whatsapp_list_invites",
     title: "See which invitations are outstanding",
     description:
-      "Every invitation this workspace has minted, and what became of it: PENDING, REDEEMED or EXPIRED. Never shows the links themselves — they exist only in the response that created them. Use it to check whether a business you invited has actually connected before you chase them.",
+      "Every invitation this workspace has minted, newest first, with its id and what became of it: PENDING, REDEEMED or EXPIRED. The id is what whatsapp_revoke_invite takes. Never shows the links themselves — they exist only in the response that created them. Use it to check whether a business you invited has actually connected before you chase them.",
     covers: ["invites.list"],
     inputSchema: {},
     run: async (whatkit) => {
@@ -754,7 +754,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       if (data.data.length === 0) return ok("No invitations yet.");
       return ok(
         data.data
-          .map((one) => `${one.label} · ${one.status} · expires ${one.expires_at}`)
+          .map((one) => `${one.id} — ${one.label} · ${one.status} · expires ${one.expires_at}`)
           .join("\n"),
       );
     },
@@ -763,10 +763,10 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "whatsapp_revoke_invite",
     title: "Cancel an invitation link",
     description:
-      "Stops a link working. Use it when a link went to the wrong person or is no longer wanted. A link that was already redeemed is unaffected — this does not undo a workspace somebody already created, and nothing here can. It needs the invitation's id, which no tool here prints yet: without one, ask the person to revoke it in the dashboard.",
+      "Stops a link working. Use it when a link went to the wrong person or is no longer wanted. A link that was already redeemed is unaffected — this does not undo a workspace somebody already created, and nothing here can. It takes the invitation's id, which whatsapp_list_invites shows; check the label there first, because a revoked link cannot be turned back on.",
     covers: ["invites.revoke"],
     inputSchema: {
-      invite_id: z.string().describe("The invitation's id, as the API returns it. whatsapp_list_invites does not print it."),
+      invite_id: z.string().describe("The invitation's id, from whatsapp_list_invites."),
     },
     run: async (whatkit, args) => {
       const { error } = await whatkit.invites.revoke(String(args["invite_id"]));
@@ -828,7 +828,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "whatsapp_check_answer",
     title: "Check whether a person has answered",
     description:
-      "Read one approval. PENDING means nobody has pressed a button yet — do not act as though they agreed. ANSWERED carries the option they chose. EXPIRED means the deadline passed unanswered, which is not the same as a refusal. FAILED means the question never reached them.",
+      "Read one approval, by the id whatsapp_ask_person returned. It answers at once and changes nothing, so it is safe to call again later; it does not wait for the person or remind them. PENDING means nobody has pressed a button yet — do not act as though they agreed. ANSWERED carries the option they chose. EXPIRED means the deadline passed unanswered, which is not the same as a refusal. FAILED means the question never reached them, and whatsapp_get_message says why. Only ANSWERED is a decision.",
     covers: ["approvals.get", "approvals.list"],
     inputSchema: {
       approval_id: z.string().describe("From whatsapp_ask_person."),

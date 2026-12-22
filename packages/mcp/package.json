@@ -1,6 +1,6 @@
 {
   "name": "@whatkit/mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "dev.whatkit/mcp",
   "type": "module",
   "description": "MCP server for WhatKit: let an agent send WhatsApp messages, read what came back, and ask a person to decide.",

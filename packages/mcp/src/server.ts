@@ -18,7 +18,7 @@ export interface ServerOptions {
 }
 
 export const SERVER_NAME = "whatkit";
-export const SERVER_VERSION = "0.1.1";
+export const SERVER_VERSION = "0.1.2";
 
 /**
  * The whole server: a WhatKit client and the tool table wrapped around it.
