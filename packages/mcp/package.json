@@ -1,0 +1,65 @@
+{
+  "name": "@whatkit/mcp",
+  "version": "0.1.1",
+  "mcpName": "dev.whatkit/mcp",
+  "type": "module",
+  "description": "MCP server for WhatKit: let an agent send WhatsApp messages, read what came back, and ask a person to decide.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "whatsapp",
+    "whatsapp-cloud-api",
+    "ai-agents",
+    "whatkit"
+  ],
+  "homepage": "https://whatkit.dev/docs/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucasgodt/whatkit-mcp.git",
+    "directory": "packages/mcp"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "bin": {
+    "whatkit-mcp": "./src/bin.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "bin": {
+      "whatkit-mcp": "./dist/bin.js"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "verify": "vitest run",
+    "build": "rm -rf dist && pnpm --filter @whatkit/sdk run build && tsc -p tsconfig.build.json",
+    "prepublishOnly": "node ../../scripts/require-pnpm.mjs",
+    "prepack": "pnpm run build",
+    "postpack": "rm -rf dist ../sdk/dist"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.22.0",
+    "@whatkit/sdk": "workspace:*",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.10"
+  }
+}

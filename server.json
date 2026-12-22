@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.whatkit/mcp",
+  "title": "WhatKit",
+  "description": "Send WhatsApp messages via Meta's official Cloud API, read replies and ask a person to decide.",
+  "websiteUrl": "https://whatkit.dev/docs/mcp",
+  "repository": {
+    "url": "https://github.com/lucasgodt/whatkit-mcp",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@whatkit/mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "WHATKIT_API_KEY",
+          "description": "Your WhatKit API key, from https://whatkit.dev/app",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
