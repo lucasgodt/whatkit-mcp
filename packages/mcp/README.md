@@ -1,5 +1,7 @@
 # @whatkit/mcp
 
+[![WhatKit MCP server on Glama](https://glama.ai/mcp/servers/lucasgodt/whatkit-mcp/badges/score.svg)](https://glama.ai/mcp/servers/lucasgodt/whatkit-mcp)
+
 WhatsApp for your agent: send messages, read what came back, and **ask a
 person before doing something you cannot undo.**
 
@@ -112,3 +114,8 @@ that does not know it will send, fail, and then guess at why.
   else, come back.
 - **You bring your own Meta credentials.** Message fees are billed by Meta
   directly to the business that owns the number; WhatKit never resells them.
+
+## On Glama
+
+[WhatKit's page on Glama](https://glama.ai/mcp/servers/lucasgodt/whatkit-mcp) lists every tool with its schema, so you can
+read what an agent would be given before installing anything.
